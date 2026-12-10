@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+
+  --bg-light: #ffffff;
+  --bg-dark: #0a0a0a;
+  --surface-light: #f8fafc;
+  --surface-dark: #141414;
+  --panel-light: #f4f4f5;
+  --panel-dark: #202020;
+  --card-light: #ffffff;
+  --card-dark: #171717;
+  --border-light: #e2e8f0;
+  --border-dark: #2c2c2c;
+  --text-light: #0a0a0a;
+  --text-dark: #ffffff;
+  --muted-light: #64748b;
+  --muted-dark: #94a3b8;
+  --primary-bg-light: #0a0a0a;
+  --primary-bg-dark: #ffffff;
+  --primary-fg-light: #ffffff;
+  --primary-fg-dark: #0a0a0a;
+
+  --bg: var(--bg-light);
+  --surface: var(--surface-light);
+  --panel: var(--panel-light);
+  --card: var(--card-light);
+  --border: var(--border-light);
+  --text: var(--text-light);
+  --muted: var(--muted-light);
+  --primary-bg: var(--primary-bg-light);
+  --primary-fg: var(--primary-fg-light);
+  --accent-slate: #64748b;
+  --scrollbar-track: #f1f5f9;
+  --scrollbar-thumb: #94a3b8;
+
+  @media (prefers-color-scheme: dark) {
+    --bg: var(--bg-dark);
+    --surface: var(--surface-dark);
+    --panel: var(--panel-dark);
+    --card: var(--card-dark);
+    --border: var(--border-dark);
+    --text: var(--text-dark);
+    --muted: var(--muted-dark);
+    --primary-bg: var(--primary-bg-dark);
+    --primary-fg: var(--primary-fg-dark);
+    --accent-slate: #94a3b8;
+    --scrollbar-track: #171717;
+    --scrollbar-thumb: #475569;
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --bg: light-dark(var(--bg-light), var(--bg-dark));
+    --surface: light-dark(var(--surface-light), var(--surface-dark));
+    --panel: light-dark(var(--panel-light), var(--panel-dark));
+    --card: light-dark(var(--card-light), var(--card-dark));
+    --border: light-dark(var(--border-light), var(--border-dark));
+    --text: light-dark(var(--text-light), var(--text-dark));
+    --muted: light-dark(var(--muted-light), var(--muted-dark));
+    --primary-bg: light-dark(var(--primary-bg-light), var(--primary-bg-dark));
+    --primary-fg: light-dark(var(--primary-fg-light), var(--primary-fg-dark));
+    --accent-slate: light-dark(#64748b, #94a3b8);
+    --scrollbar-track: light-dark(#f1f5f9, #171717);
+    --scrollbar-thumb: light-dark(#94a3b8, #475569);
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  accent-color: var(--accent-slate);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --font-sans: var(--font-geist-sans), var(--font-inter), var(--font-devanagari), "Nirmala UI", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-slate);
+  outline-offset: 2px;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+@keyframes cap-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cap-slide-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cap-scale-in {
+  from { opacity: 0; transform: scale(0.84); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes cap-pop-in {
+  0% { opacity: 0; transform: scale(0.75); }
+  65% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes cap-bounce {
+  0% { transform: translateY(8px) scale(0.92); }
+  55% { transform: translateY(-3px) scale(1.04); }
+  100% { transform: translateY(0) scale(1); }
+}
