@@ -29,8 +29,9 @@ class Settings(BaseSettings):
     SUPABASE_SERVICE_ROLE_KEY: str = ""
     SUPABASE_JWT_SECRET: str = ""
 
-    STORAGE_PROVIDER: str = "local"  # local | s3
+    STORAGE_PROVIDER: str = "local"  # local | s3 | supabase
     LOCAL_STORAGE_DIR: str = "./data/storage"
+    SUPABASE_STORAGE_BUCKET: str = "monocaption-media"
     S3_ENDPOINT_URL: str = ""
     S3_BUCKET: str = ""
     S3_ACCESS_KEY_ID: str = ""
