@@ -13,8 +13,12 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    Uuid,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+
+UUID_TYPE = Uuid(as_uuid=False)
 
 
 def utcnow() -> datetime:
@@ -32,7 +36,7 @@ class Base(DeclarativeBase):
 class Profile(Base):
     __tablename__ = "profiles"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    id: Mapped[str] = mapped_column(UUID_TYPE, primary_key=True, default=new_uuid)
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
     full_name: Mapped[str] = mapped_column(String(255), nullable=False, default="")
     password_hash: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
@@ -64,7 +68,7 @@ class PlanConfig(Base):
 class CaptionTemplate(Base):
     __tablename__ = "caption_templates"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    id: Mapped[str] = mapped_column(UUID_TYPE, primary_key=True, default=new_uuid)
     slug: Mapped[str] = mapped_column(String(80), unique=True, nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     category: Mapped[str] = mapped_column(String(40), nullable=False)
@@ -77,8 +81,8 @@ class CaptionTemplate(Base):
 class UserTemplate(Base):
     __tablename__ = "user_templates"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(UUID_TYPE, primary_key=True, default=new_uuid)
+    user_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     category: Mapped[str] = mapped_column(String(40), nullable=False, default="Creator")
     config: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
@@ -89,8 +93,8 @@ class UserTemplate(Base):
 class Project(Base):
     __tablename__ = "projects"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(UUID_TYPE, primary_key=True, default=new_uuid)
+    user_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     language_mode: Mapped[str] = mapped_column(String(20), nullable=False, default="hinglish")
     aspect_ratio: Mapped[str] = mapped_column(String(10), nullable=False, default="9:16")
@@ -105,9 +109,9 @@ class Project(Base):
 class UploadedVideo(Base):
     __tablename__ = "uploaded_videos"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    project_id: Mapped[str] = mapped_column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), index=True)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(UUID_TYPE, primary_key=True, default=new_uuid)
+    project_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
     original_filename: Mapped[str] = mapped_column(String(255), nullable=False)
     storage_key: Mapped[str] = mapped_column(String(500), nullable=False)
     thumbnail_key: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
@@ -125,9 +129,9 @@ class UploadedVideo(Base):
 class Transcript(Base):
     __tablename__ = "transcripts"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    project_id: Mapped[str] = mapped_column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), index=True)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(UUID_TYPE, primary_key=True, default=new_uuid)
+    project_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
     language_mode: Mapped[str] = mapped_column(String(20), nullable=False)
     provider: Mapped[str] = mapped_column(String(60), nullable=False)
     model_name: Mapped[str] = mapped_column(String(80), nullable=False)
@@ -142,10 +146,10 @@ class Transcript(Base):
 class CaptionSegment(Base):
     __tablename__ = "caption_segments"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    transcript_id: Mapped[str] = mapped_column(String(36), ForeignKey("transcripts.id", ondelete="CASCADE"), index=True)
-    project_id: Mapped[str] = mapped_column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), index=True)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(UUID_TYPE, primary_key=True, default=new_uuid)
+    transcript_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("transcripts.id", ondelete="CASCADE"), index=True)
+    project_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
     segment_index: Mapped[int] = mapped_column(Integer, nullable=False)
     text: Mapped[str] = mapped_column(Text, nullable=False)
     start_ms: Mapped[int] = mapped_column(Integer, nullable=False)
@@ -157,11 +161,11 @@ class CaptionSegment(Base):
 class TranscriptWord(Base):
     __tablename__ = "transcript_words"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    transcript_id: Mapped[str] = mapped_column(String(36), ForeignKey("transcripts.id", ondelete="CASCADE"), index=True)
-    segment_id: Mapped[str] = mapped_column(String(36), ForeignKey("caption_segments.id", ondelete="CASCADE"), index=True)
-    project_id: Mapped[str] = mapped_column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), index=True)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(UUID_TYPE, primary_key=True, default=new_uuid)
+    transcript_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("transcripts.id", ondelete="CASCADE"), index=True)
+    segment_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("caption_segments.id", ondelete="CASCADE"), index=True)
+    project_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
     word_index: Mapped[int] = mapped_column(Integer, nullable=False)
     text: Mapped[str] = mapped_column(String(200), nullable=False)
     start_ms: Mapped[int] = mapped_column(Integer, nullable=False)
@@ -174,9 +178,9 @@ class TranscriptWord(Base):
 class RenderJob(Base):
     __tablename__ = "render_jobs"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    project_id: Mapped[str] = mapped_column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), index=True)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(UUID_TYPE, primary_key=True, default=new_uuid)
+    project_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
     job_type: Mapped[str] = mapped_column(String(30), nullable=False)
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="queued", index=True)
     progress: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
@@ -196,10 +200,10 @@ class RenderJob(Base):
 class Export(Base):
     __tablename__ = "exports"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    project_id: Mapped[str] = mapped_column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), index=True)
-    render_job_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("render_jobs.id", ondelete="SET NULL"), nullable=True)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(UUID_TYPE, primary_key=True, default=new_uuid)
+    project_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    render_job_id: Mapped[Optional[str]] = mapped_column(UUID_TYPE, ForeignKey("render_jobs.id", ondelete="SET NULL"), nullable=True)
+    user_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
     format: Mapped[str] = mapped_column(String(16), nullable=False)
     resolution: Mapped[str] = mapped_column(String(20), nullable=False, default="1080p")
     aspect_ratio: Mapped[str] = mapped_column(String(10), nullable=False, default="9:16")
@@ -217,8 +221,8 @@ class Export(Base):
 class Subscription(Base):
     __tablename__ = "subscriptions"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(UUID_TYPE, primary_key=True, default=new_uuid)
+    user_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
     plan_code: Mapped[str] = mapped_column(String(40), ForeignKey("plan_configs.code"), nullable=False, default="free")
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="active")
     razorpay_subscription_id: Mapped[Optional[str]] = mapped_column(String(120), unique=True, nullable=True)
@@ -233,8 +237,8 @@ class Subscription(Base):
 class CreditAccount(Base):
     __tablename__ = "credit_accounts"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("profiles.id", ondelete="CASCADE"), unique=True, index=True)
+    id: Mapped[str] = mapped_column(UUID_TYPE, primary_key=True, default=new_uuid)
+    user_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("profiles.id", ondelete="CASCADE"), unique=True, index=True)
     available_credits: Mapped[int] = mapped_column(Integer, nullable=False, default=3)
     used_credits: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     lifetime_granted: Mapped[int] = mapped_column(Integer, nullable=False, default=3)
@@ -247,10 +251,10 @@ class CreditTransaction(Base):
     __tablename__ = "credit_transactions"
     __table_args__ = (UniqueConstraint("idempotency_key", name="uq_credit_tx_idempotency"),)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
-    credit_account_id: Mapped[str] = mapped_column(String(36), ForeignKey("credit_accounts.id", ondelete="CASCADE"))
-    export_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("exports.id", ondelete="SET NULL"), nullable=True)
+    id: Mapped[str] = mapped_column(UUID_TYPE, primary_key=True, default=new_uuid)
+    user_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
+    credit_account_id: Mapped[str] = mapped_column(UUID_TYPE, ForeignKey("credit_accounts.id", ondelete="CASCADE"))
+    export_id: Mapped[Optional[str]] = mapped_column(UUID_TYPE, ForeignKey("exports.id", ondelete="SET NULL"), nullable=True)
     delta: Mapped[int] = mapped_column(Integer, nullable=False)
     balance_after: Mapped[int] = mapped_column(Integer, nullable=False)
     tx_type: Mapped[str] = mapped_column(String(40), nullable=False)
@@ -263,8 +267,8 @@ class CreditTransaction(Base):
 class PaymentEvent(Base):
     __tablename__ = "payment_events"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    user_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("profiles.id", ondelete="SET NULL"), nullable=True)
+    id: Mapped[str] = mapped_column(UUID_TYPE, primary_key=True, default=new_uuid)
+    user_id: Mapped[Optional[str]] = mapped_column(UUID_TYPE, ForeignKey("profiles.id", ondelete="SET NULL"), nullable=True)
     provider: Mapped[str] = mapped_column(String(30), nullable=False, default="razorpay")
     event_id: Mapped[str] = mapped_column(String(140), unique=True, nullable=False)
     event_type: Mapped[str] = mapped_column(String(80), nullable=False)
@@ -278,9 +282,9 @@ class PaymentEvent(Base):
 class AdminLog(Base):
     __tablename__ = "admin_logs"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    admin_user_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("profiles.id", ondelete="SET NULL"), nullable=True)
-    target_user_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("profiles.id", ondelete="SET NULL"), nullable=True)
+    id: Mapped[str] = mapped_column(UUID_TYPE, primary_key=True, default=new_uuid)
+    admin_user_id: Mapped[Optional[str]] = mapped_column(UUID_TYPE, ForeignKey("profiles.id", ondelete="SET NULL"), nullable=True)
+    target_user_id: Mapped[Optional[str]] = mapped_column(UUID_TYPE, ForeignKey("profiles.id", ondelete="SET NULL"), nullable=True)
     action: Mapped[str] = mapped_column(String(120), nullable=False)
     level: Mapped[str] = mapped_column(String(20), nullable=False, default="info")
     details: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
