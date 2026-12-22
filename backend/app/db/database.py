@@ -23,15 +23,20 @@ settings = get_settings()
 DATABASE_URL = _normalize_db_url(settings.DATABASE_URL)
 
 connect_args: Dict[str, Any] = {}
-if DATABASE_URL.startswith("postgresql+asyncpg://") and ":6543/" in DATABASE_URL:
-    # Required for Supabase PgBouncer transaction pooler
-    connect_args["statement_cache_size"] = 0
+if DATABASE_URL.startswith("postgresql+asyncpg://"):
+    connect_args["timeout"] = 10
+    connect_args["command_timeout"] = 30
+    if ":6543/" in DATABASE_URL:
+        # Required for Supabase PgBouncer transaction pooler
+        connect_args["statement_cache_size"] = 0
 
 engine = create_async_engine(
     DATABASE_URL,
     echo=False,
     future=True,
     pool_pre_ping=True,
+    pool_timeout=15,
+    pool_recycle=300,
     connect_args=connect_args,
 )
 

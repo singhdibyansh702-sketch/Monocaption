@@ -17,17 +17,22 @@ export default function SignupPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [slowNotice, setSlowNotice] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setSubmitting(true);
+    setSlowNotice(false);
+    const slowTimer = setTimeout(() => setSlowNotice(true), 4000);
     try {
       await signup(email, password, fullName);
       router.push("/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create account");
     } finally {
+      clearTimeout(slowTimer);
+      setSlowNotice(false);
       setSubmitting(false);
     }
   }
@@ -93,6 +98,11 @@ export default function SignupPage() {
             <Button type="submit" className="w-full" disabled={submitting}>
               {submitting ? "Creating account..." : "Get Started Free"}
             </Button>
+            {submitting && slowNotice && (
+              <p role="status" aria-live="polite" className="text-center text-xs text-[var(--muted)]">
+                Waking up backend server — first request after idle can take up to 50 seconds.
+              </p>
+            )}
           </form>
 
           <p className="mt-5 text-center text-xs text-[var(--muted)]">

@@ -462,16 +462,16 @@ SYSTEM_TEMPLATES: List[Dict[str, Any]] = [
 async def seed_initial_data(db: AsyncSession) -> None:
     settings = get_settings()
 
-    # 1. Seed / ensure plan configs
+    # 1. Seed / ensure plan configs (single batch lookup)
+    existing_plans = set((await db.execute(select(PlanConfig.code))).scalars().all())
     for plan in DEFAULT_PLANS:
-        existing = await db.get(PlanConfig, plan["code"])
-        if not existing:
+        if plan["code"] not in existing_plans:
             db.add(PlanConfig(**plan))
 
-    # 2. Seed system caption templates
+    # 2. Seed system caption templates (single batch lookup)
+    existing_tpls = set((await db.execute(select(CaptionTemplate.slug))).scalars().all())
     for tpl in SYSTEM_TEMPLATES:
-        res = await db.execute(select(CaptionTemplate).where(CaptionTemplate.slug == tpl["slug"]))
-        if not res.scalar_one_or_none():
+        if tpl["slug"] not in existing_tpls:
             db.add(
                 CaptionTemplate(
                     slug=tpl["slug"],

@@ -17,6 +17,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [slowNotice, setSlowNotice] = useState(false);
 
   const [resetMode, setResetMode] = useState(false);
   const [resetMsg, setResetMsg] = useState<string | null>(null);
@@ -27,12 +28,16 @@ export default function LoginPage() {
     e.preventDefault();
     setError(null);
     setSubmitting(true);
+    setSlowNotice(false);
+    const slowTimer = setTimeout(() => setSlowNotice(true), 4000);
     try {
       await login(email, password);
       router.push("/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to sign in");
     } finally {
+      clearTimeout(slowTimer);
+      setSlowNotice(false);
       setSubmitting(false);
     }
   }
@@ -136,6 +141,11 @@ export default function LoginPage() {
               <Button type="submit" className="w-full" disabled={submitting}>
                 {submitting ? "Signing in..." : "Log in"}
               </Button>
+              {submitting && slowNotice && (
+                <p role="status" aria-live="polite" className="text-center text-xs text-[var(--muted)]">
+                  Waking up backend server — first sign-in after idle can take up to 50 seconds.
+                </p>
+              )}
             </form>
           ) : (
             <div className="mt-5 space-y-4">
